@@ -1,0 +1,623 @@
+
+
+<!DOCTYPE html>
+
+<html lang="it">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<meta name="theme-color" content="#101923">
+
+<title>Torre Spray - Siero 58 Brix</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;padding:13px;background:#101923;color:#edf4fa;font-family:Arial,sans-serif}
+
+h1{font-size:22px;margin:5px 0}
+
+.subtitle{font-size:12px;color:#9eb0c0;margin-bottom:15px}
+
+.panel{background:#1b2936;border:1px solid #304354;border-radius:12px;padding:14px;margin-bottom:13px}
+
+.section-title{font-size:14px;font-weight:bold;color:#8fd4ff;margin-bottom:12px}
+
+.control{margin:15px 0}
+
+.control label{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}
+
+.value{font-weight:bold;color:#ffc16b;text-align:right}
+
+input[type=range]{width:100%;accent-color:#42b9f5}
+
+small,.note{font-size:11px;color:#aab9c7;line-height:1.5}
+
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.metric{background:#243747;border-radius:8px;padding:11px}
+
+.metric span{display:block;color:#a8bdce;font-size:11px}
+
+.metric strong{display:block;font-size:18px;margin-top:5px}
+
+button{border:0;border-radius:8px;padding:12px 16px;font-weight:bold;font-size:14px;margin:3px;background:#258ac0;color:white}
+
+button.secondary{background:#46596b}
+
+#tower{width:100%;display:block;background:#101923;border-radius:9px}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;margin:8px 0;color:#c1d0dc}
+
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+
+.warning{border-left:3px solid #e6a84d;padding-left:9px}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>TORRE SPRAY</h1>
+
+<div class="subtitle">Simulatore qualitativo – Siero concentrato 58 °Brix</div>
+
+<div class="panel">
+
+<div class="section-title">FLUSSO INTERNO E VORTICE</div>
+
+<svg id="tower" viewBox="0 0 520 590">
+
+<defs>
+
+<linearGradient id="towerFill" x1="0" x2="1">
+
+<stop offset="0" stop-color="#293b49"/>
+
+<stop offset=".5" stop-color="#172633"/>
+
+<stop offset="1" stop-color="#293b49"/>
+
+</linearGradient>
+
+<clipPath id="inside">
+
+<path d="M115 80 L405 80 L405 385 L260 555 L115 385 Z"/>
+
+</clipPath>
+
+</defs>
+
+<path d="M115 80 L405 80 L405 385 L260 555 L115 385 Z"
+
+fill="url(#towerFill)" stroke="#91a9ba" stroke-width="3"/>
+
+<path d="M115 105 L405 105" stroke="#8ba7ba" stroke-width="5" stroke-dasharray="5 5"/>
+
+<text x="260" y="65" text-anchor="middle" fill="#d7e8f4" font-size="13">DISTRIBUTORE ANULARE ARIA</text>
+
+<rect x="244" y="25" width="32" height="65" rx="5" fill="#758b9b" stroke="#d3e2ec"/>
+
+<rect x="226" y="105" width="68" height="10" rx="4" fill="#d5a34d"/>
+
+<circle cx="260" cy="110" r="8" fill="#ffb64d"/>
+
+<g id="airLines" clip-path="url(#inside)" fill="none"
+
+stroke="#36b9f5" stroke-width="2.4" opacity=".85">
+
+<path id="air1"/>
+
+<path id="air2"/>
+
+<path id="air3"/>
+
+<path id="air4"/>
+
+<path id="air5"/>
+
+<path id="air6"/>
+
+</g>
+
+<g id="droplets" clip-path="url(#inside)"></g>
+
+<path d="M235 520 L260 555 L285 520" fill="none" stroke="#718a9c"/>
+
+<text x="260" y="575" text-anchor="middle" fill="#b9cbd8" font-size="11">SCARICO PRODOTTO</text>
+
+<text x="15" y="180" fill="#55c8ff" font-size="11">ARIA</text>
+
+<text x="410" y="180" fill="#ffb45c" font-size="11">SIERO</text>
+
+</svg>
+
+<div class="legend">
+
+<span><i class="dot" style="background:#36b9f5"></i>Aria vorticosa</span>
+
+<span><i class="dot" style="background:#ffad43"></i>Gocce di siero</span>
+
+</div>
+
+<button id="pauseBtn" onclick="togglePause()">⏸ Pausa</button>
+
+<button class="secondary" onclick="resetSimulation()">↻ Ripristina</button>
+
+</div>
+
+<div class="panel">
+
+<div class="section-title">PARAMETRI ARIA</div>
+
+<div class="control">
+
+<label>Portata aria <b class="value" id="airVal"></b></label>
+
+<input id="air" type="range" min="10000" max="30000" step="500" value="20000">
+
+</div>
+
+<div class="control">
+
+<label>Temperatura ingresso <b class="value" id="inletVal"></b></label>
+
+<input id="inlet" type="range" min="130" max="230" value="180">
+
+</div>
+
+<div class="control">
+
+<label>Temperatura effettiva camera <b class="value" id="chamberVal"></b></label>
+
+<input id="chamber" type="range" min="50" max="217" value="90">
+
+</div>
+
+<div class="control">
+
+<label>Angolo alette <b class="value" id="angleVal"></b></label>
+
+<input id="angle" type="range" min="5" max="70" value="35">
+
+<small>Modifica il raggio della spirale dell'aria lungo la torre.</small>
+
+</div>
+
+<div class="control">
+
+<label>Raggio relativo vortice <b class="value" id="radiusVal"></b></label>
+
+<div style="height:9px;background:#304354;border-radius:8px;overflow:hidden">
+
+<div id="radiusBar" style="height:100%;width:50%;background:#36b9f5"></div>
+
+</div>
+
+<small>Indicatore grafico del diametro relativo del vortice.</small>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<div class="section-title">PARAMETRI SIERO</div>
+
+<div class="control">
+
+<label>Concentrazione <b class="value">58 °Brix</b></label>
+
+</div>
+
+<div class="control">
+
+<label>pH siero <b class="value" id="phVal"></b></label>
+
+<input id="ph" type="range" min="3.5" max="7" step=".1" value="6.2">
+
+</div>
+
+<div class="control">
+
+<label>Viscosità <b class="value" id="viscVal"></b></label>
+
+<input id="visc" type="range" min="100" max="5000" step="50" value="1000">
+
+</div>
+
+<div class="control">
+
+<label>Velocità piattello <b class="value" id="rpmVal"></b></label>
+
+<input id="rpm" type="range" min="8000" max="13000" step="100" value="12000">
+
+</div>
+
+<div class="control">
+
+<label>Portata concentrato <b class="value" id="feedVal"></b></label>
+
+<input id="feed" type="range" min="500" max="3000" step="50" value="2000">
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<div class="section-title">INDICATORI DI PROCESSO</div>
+
+<div class="metrics">
+
+<div class="metric"><span>Acqua teorica da evaporare</span><strong id="water"></strong></div>
+
+<div class="metric"><span>Velocità periferica</span><strong id="peripheral"></strong></div>
+
+<div class="metric"><span>Dimensione relativa gocce</span><strong id="dropSize"></strong></div>
+
+<div class="metric"><span>Intensità vortice</span><strong id="vortex"></strong></div>
+
+<div class="metric"><span>Aggregazione proteica</span><strong id="protein"></strong></div>
+
+<div class="metric"><span>Agglomerazione potenziale</span><strong id="agglomeration"></strong></div>
+
+<div class="metric"><span>Rischio qualitativo deposito</span><strong id="risk"></strong></div>
+
+<div class="metric"><span>Dispersione prodotto</span><strong id="dispersion"></strong></div>
+
+</div>
+
+</div>
+
+<div class="panel">
+
+<div class="section-title">MODELLO E LIMITI</div>
+
+<p class="note">
+
+Il movimento delle alette modifica ora la circonferenza delle traiettorie elicoidali. Le gocce di siero vengono distribuite all'interno dello stesso inviluppo del vortice.
+
+</p>
+
+<p class="note">
+
+Il modello assume, a scopo illustrativo, che aumentando l'angolo delle alette aumenti il raggio del vortice. La relazione reale deve essere verificata con misure di velocità e pressione nella torre.
+
+</p>
+
+<p class="note">
+
+Il pH vicino al punto isoelettrico delle proteine del siero, circa 4,6, può favorire l'aggregazione proteica. L'agglomerazione della polvere dipende anche da umidità, temperatura delle particelle, composizione e tempo di permanenza.
+
+</p>
+
+<p class="note warning">
+
+Indicatori euristici non validati: non costituiscono CFD e non devono essere utilizzati per regolare direttamente l'impianto.
+
+</p>
+
+</div>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const ids=["air","inlet","chamber","angle","ph","visc","rpm","feed"];
+
+let paused=false;
+
+let elapsed=0;
+
+let lastTime=0;
+
+let model={};
+
+const particles=[];
+
+const NS="http://www.w3.org/2000/svg";
+
+for(let i=0;i<38;i++){
+
+ const c=document.createElementNS(NS,"circle");
+
+ c.setAttribute("fill",i%3===0?"#ffd078":"#ff9d38");
+
+ c.setAttribute("opacity",".9");
+
+ $("droplets").appendChild(c);
+
+ particles.push({
+
+  element:c,
+
+  phase:i/38,
+
+  offset:(i%9)/9,
+
+  direction:i%2===0?1:-1
+
+ });
+
+}
+
+// Limite radiale interno della torre, in funzione dell'altezza.
+
+function wallRadius(y){
+
+ if(y<=385)return 140;
+
+ return Math.max(8,140-(y-385)*1.48);
+
+}
+
+// Raggio del vortice: dipende dall'angolo delle alette.
+
+// 5 gradi = vortice stretto.
+
+// 70 gradi = vortice ampio.
+
+function vortexRadius(y,angle,phase=1){
+
+ const angleFactor=(angle-5)/65;
+
+ const radialFactor=.24+angleFactor*.66;
+
+ return wallRadius(y)*radialFactor*phase;
+
+}
+
+// Genera le traiettorie elicoidali con il nuovo raggio.
+
+function updateAirGeometry(){
+
+ const angle=+$("angle").value;
+
+ for(let i=0;i<6;i++){
+
+  const path=$("air"+(i+1));
+
+  let d="";
+
+  const phase=.88+i*.025;
+
+  for(let j=0;j<=90;j++){
+
+   const t=j/90;
+
+   const y=110+t*440;
+
+   const r=vortexRadius(y,angle,phase);
+
+   const theta=t*Math.PI*7+i*.95;
+
+   const x=260+Math.cos(theta)*r;
+
+   d+=(j===0?"M":"L")+x.toFixed(2)+" "+y.toFixed(2)+" ";
+
+  }
+
+  path.setAttribute("d",d);
+
+  path.style.strokeDasharray="9 13";
+
+ }
+
+}
+
+function level(v){
+
+ if(v<.30)return "Basso";
+
+ if(v<.65)return "Medio";
+
+ return "Alto";
+
+}
+
+function update(){
+
+ const p={};
+
+ ids.forEach(id=>p[id]=+$(id).value);
+
+ $("airVal").textContent=p.air.toLocaleString("it-IT")+" Nm³/h";
+
+ $("inletVal").textContent=p.inlet+" °C";
+
+ $("chamberVal").textContent=p.chamber+" °C";
+
+ $("angleVal").textContent=p.angle+"°";
+
+ $("phVal").textContent=p.ph.toFixed(1);
+
+ $("viscVal").textContent=p.visc.toLocaleString("it-IT")+" mPa·s";
+
+ $("rpmVal").textContent=p.rpm.toLocaleString("it-IT")+" RPM";
+
+ $("feedVal").textContent=p.feed.toLocaleString("it-IT")+" kg/h";
+
+ const radiusPercent=24+(p.angle-5)/65*66;
+
+ $("radiusVal").textContent=radiusPercent.toFixed(0)+"%";
+
+ $("radiusBar").style.width=radiusPercent+"%";
+
+ $("water").textContent=Math.round(p.feed*.42).toLocaleString("it-IT")+" kg/h";
+
+ $("peripheral").textContent=(Math.PI*.25*p.rpm/60).toFixed(1)+" m/s";
+
+ const viscosity=(p.visc-100)/4900;
+
+ const rpm=(p.rpm-8000)/5000;
+
+ const air=(p.air-10000)/20000;
+
+ const angle=(p.angle-5)/65;
+
+ const swirl=Math.min(1,Math.max(0,angle*.55+air*.45));
+
+ const phDistance=Math.abs(p.ph-4.6);
+
+ const phFactor=Math.max(0,1-phDistance/2.4);
+
+ const thermal=Math.max(0,Math.min(1,(p.chamber-60)/157));
+
+ const protein=phFactor*(.35+.65*thermal);
+
+ const agglomeration=Math.min(1,
+
+  .30*protein+.25*viscosity+.25*thermal+.20*(1-rpm)
+
+ );
+
+ const drop=Math.max(0,Math.min(1,viscosity*.75-rpm*.45+.15));
+
+ const dispersion=Math.max(0,Math.min(1,swirl*.55+rpm*.45-viscosity*.2));
+
+ const risk=Math.max(0,Math.min(1,
+
+  agglomeration*.45+viscosity*.20+swirl*.20+(1-rpm)*.15
+
+ ));
+
+ $("dropSize").textContent=level(drop);
+
+ $("vortex").textContent=level(swirl);
+
+ $("protein").textContent=level(protein);
+
+ $("agglomeration").textContent=level(agglomeration);
+
+ $("risk").textContent=level(risk);
+
+ $("dispersion").textContent=level(dispersion);
+
+ model={p,viscosity,rpm,swirl,drop,agglomeration};
+
+ // Ridisegna le traiettorie quando cambia l'angolo delle alette.
+
+ updateAirGeometry();
+
+}
+
+ids.forEach(id=>$(id).addEventListener("input",update));
+
+function animate(time){
+
+ if(!lastTime)lastTime=time;
+
+ const dt=Math.min((time-lastTime)/1000,.05);
+
+ lastTime=time;
+
+ if(!paused)elapsed+=dt;
+
+ const m=model;
+
+ if(m.p){
+
+  const airSpeed=.4+m.swirl*1.7+m.rpm*.25;
+
+  for(let i=0;i<6;i++){
+
+   const path=$("air"+(i+1));
+
+   path.style.strokeDashoffset=-(elapsed*airSpeed*24+i*13);
+
+   path.style.opacity=.45+m.swirl*.5;
+
+  }
+
+  const p=m.p;
+
+  const turns=1.1+m.swirl*2.2;
+
+  const size=2.1+Math.max(0,m.drop)*4;
+
+  const fallSpeed=.075+m.rpm*.035-m.viscosity*.012;
+
+  particles.forEach(particle=>{
+
+   const t=(particle.phase+elapsed*fallSpeed*20)%1;
+
+   const y=125+t*395;
+
+   // Le particelle restano all'interno del vortice dell'aria.
+
+   const envelope=vortexRadius(y,p.angle,.90);
+
+   const particleRadius=envelope*(.35+particle.offset*.60);
+
+   const a=particle.offset*Math.PI*2+
+
+    t*turns*Math.PI*2+
+
+    elapsed*(.6+m.swirl*1.2)*particle.direction;
+
+   const x=260+Math.cos(a)*particleRadius;
+
+   const c=particle.element;
+
+   c.setAttribute("cx",x.toFixed(2));
+
+   c.setAttribute("cy",y.toFixed(2));
+
+   c.setAttribute("r",(size*(.75+particle.offset*.35)).toFixed(2));
+
+   c.setAttribute("opacity",Math.max(.35,.95-t*.3));
+
+  });
+
+ }
+
+ requestAnimationFrame(animate);
+
+}
+
+function togglePause(){
+
+ paused=!paused;
+
+ $("pauseBtn").textContent=paused?"▶ Riprendi":"⏸ Pausa";
+
+}
+
+function resetSimulation(){
+
+ const defaults={
+
+  air:20000,inlet:180,chamber:90,angle:35,
+
+  ph:6.2,visc:1000,rpm:12000,feed:2000
+
+ };
+
+ Object.keys(defaults).forEach(id=>$(id).value=defaults[id]);
+
+ elapsed=0;
+
+ paused=false;
+
+ $("pauseBtn").textContent="⏸ Pausa";
+
+ update();
+
+}
+
+update();
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+
+</html>
